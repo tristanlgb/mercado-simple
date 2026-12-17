@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: Mercado Simple API
+  version: 1.0.0
+  description: |
+    Publicación de catálogos estáticos en proyectos independientes de Vercel.
+    No se requiere cuenta de Vercel para usar el formulario. Las credenciales
+    se mantienen en el servidor. El recibo privado autoriza consulta y eliminación.
+    No existe una operación de edición.
+servers:
+  - url: https://mercado-simple-lenzberg.vercel.app
+    description: Producción
+  - url: http://localhost:3000
+    description: Desarrollo con vercel dev (puerto por defecto)
+paths:
+  /api/manage:
+    get:
+      operationId: getConfiguration
+      summary: Consultar si el servidor está configurado
+      responses:
+        '200':
+          description: Estado de configuración, no comprueba conectividad real
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured]
+                properties:
+                  configured: {type: boolean}
+              example: {configured: true}
+    post:
+      operationId: manageStore
+      summary: Publicar, consultar estado o eliminar una tienda
+      description: |
+        publish es público y está sujeto a cuota y disponibilidad del nombre.
+        status y delete requieren el recibo firmado en token dentro del cuerpo.
+        Si el deployment se creó, 201 no garantiza todavía una URL disponible.
+        El límite del cuerpo JSON es 3900000 bytes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/PublishRequest'
+                - $ref: '#/components/schemas/StatusRequest'
+                - $ref: '#/components/schemas/DeleteRequest'
+              discriminator:
+                propertyName: action
+                mapping:
+                  publish: '#/components/schemas/PublishRequest'
+                  status: '#/components/schemas/StatusRequest'
+                  delete: '#/components/schemas/DeleteRequest'
+            examples:
+              publish:
+                summary: Ejemplo de tienda ficticia
+                value:
+                  action: publish
+                  store:
+                    title: Casa Ejemplo
+                    slug: casa-ejemplo
+                    tagline: Objetos para tu hogar
+                    description: Catálogo de decoración.
+                    about: ''
+                    phone: '+54 9 11 1234 5678'
+                    address: Buenos Aires
+                    email: ''
+                    currency: ARS
+                    color: '#34624b'
+                    logo: ''
+                    heroImage: ''
+                    products:
+                      - id: demo-1
+                        name: Taza
+                        description: Taza de cerámica
+                        category: Cocina
+                        price: 5000
+                        stock: 10
+                        image: ''
+              status:
+                value: {action: status, token: RECIBO_PRIVADO_DE_EJEMPLO}
+              delete:
+                value: {action: delete, token: RECIBO_PRIVADO_DE_EJEMPLO}
+      responses:
+        '200':
+          description: Estado actualizado o proyecto eliminado
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Receipt'
+                  - type: object
+                    required: [deleted]
+                    properties:
+                      deleted: {const: true}
+        '201':
+          description: Proyecto y deployment solicitados; consultar status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Receipt'
+                  - type: object
+                    properties:
+                      state: {const: QUEUED}
+        '400':
+          description: Solicitud, datos, tamaño u operación inválidos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '403':
+          description: Recibo inválido o deployment no correspondiente al proyecto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: Nombre ocupado o conflicto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '429':
+          description: Cuota, pausa por conexión o concurrencia alcanzada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '500':
+          description: Error interno
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502':
+          description: Error de comunicación u operación con Vercel
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '503':
+          description: Servicio no configurado o cuota no verificable
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  schemas:
+    Image:
+      type: string
+      description: |
+        Cadena vacía, URL HTTPS de compatibilidad o data URI base64 en PNG,
+        JPEG o WebP. El servidor valida cabecera y tamaño. SVG no se admite.
+      examples: ['', 'https://example.com/foto.jpg']
+    Product:
+      type: object
+      required: [id, name, description, category, price, stock, image]
+      properties:
+        id: {type: string, minLength: 1, maxLength: 80}
+        name: {type: string, minLength: 1, maxLength: 100}
+        description: {type: string, minLength: 1, maxLength: 400}
+        category: {type: string, minLength: 1, maxLength: 50}
+        price: {type: number, minimum: 0, maximum: 1000000000}
+        stock: {type: integer, minimum: 0, maximum: 100000}
+        image:
+          $ref: '#/components/schemas/Image'
+          description: Imagen de producto, máximo 81920 bytes binarios si es data URI.
+    Store:
+      type: object
+      required: [title, slug, tagline, description, about, phone, address, email, currency, color, heroImage, products]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 65}
+        slug:
+          type: string
+          minLength: 3
+          maxLength: 55
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          description: Nombre elegido para el proyecto y la URL.
+        tagline: {type: string, minLength: 1, maxLength: 100}
+        description: {type: string, minLength: 1, maxLength: 500}
+        about: {type: string, maxLength: 1000}
+        phone:
+          type: string
+          minLength: 8
+          maxLength: 24
+          pattern: '^\+?[0-9\s()-]{8,24}$'
+          description: WhatsApp con código de país y entre 8 y 15 dígitos.
+        address: {type: string, minLength: 1, maxLength: 200}
+        email:
+          type: string
+          maxLength: 150
+          description: Correo válido o cadena vacía.
+        currency: {type: string, enum: [ARS, USD, EUR]}
+        color: {type: string, pattern: '^#[0-9a-fA-F]{6}$'}
+        logo:
+          $ref: '#/components/schemas/Image'
+          description: Logo opcional, máximo 56320 bytes binarios si es data URI.
+        heroImage:
+          $ref: '#/components/schemas/Image'
+          description: Portada, máximo 143360 bytes binarios si es data URI.
+        products:
+          type: array
+          minItems: 1
+          maxItems: 30
+          description: Los IDs de productos deben ser únicos.
+          items: {$ref: '#/components/schemas/Product'}
+    PublishRequest:
+      type: object
+      required: [action, store]
+      properties:
+        action: {const: publish}
+        store: {$ref: '#/components/schemas/Store'}
+    StatusRequest:
+      type: object
+      required: [action, token]
+      properties:
+        action: {const: status}
+        token: {$ref: '#/components/schemas/ManagementToken'}
+    DeleteRequest:
+      type: object
+      required: [action, token]
+      properties:
+        action: {const: delete}
+        token: {$ref: '#/components/schemas/ManagementToken'}
+    ManagementToken:
+      type: string
+      maxLength: 3000
+      description: Clave privada firmada con HMAC-SHA256; no compartir ni registrar públicamente.
+    Receipt:
+      type: object
+      required: [projectId, deploymentId, slug, title, createdAt, token, url, state]
+      properties:
+        projectId: {type: string, pattern: '^prj_'}
+        deploymentId: {type: string, pattern: '^dpl_'}
+        slug: {type: string}
+        title: {type: string}
+        createdAt: {type: string, format: date-time}
+        token: {$ref: '#/components/schemas/ManagementToken'}
+        url:
+          type: string
+          format: uri
+          description: URL solicitada; confirmar READY antes de compartir.
+          example: https://casa-ejemplo.vercel.app
+        state:
+          type: string
+          description: Estado de Vercel o de asignación del alias exacto.
+          examples: [QUEUED, BUILDING, READY, ERROR, DOMAIN_PENDING, DOMAIN_UNAVAILABLE]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}

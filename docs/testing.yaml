@@ -1,0 +1,66 @@
+project: Mercado Simple
+verification:
+  environment: Node.js 24
+  command: npm test
+  result: passed
+  reported_tests: 16
+  failures: 0
+  note: El contador de Node incluye el grupo padre de las pruebas API.
+  build:
+    command: npm run build
+    result: passed
+    checks: [TypeScript, esbuild, Vite]
+automated:
+  - file: tests/store.test.ts
+    coverage:
+      - normalización de slug con acentos
+      - validación de campos, cantidad de productos e imágenes
+      - escape de HTML, ausencia de creador en tiendas y presencia de carrito
+      - firma HMAC y rechazo de alteraciones
+      - formatos de imágenes y archivos de despliegue aislados
+  - file: tests/api.test.ts
+    external_api: Simulada mediante fetch; no usa tokens reales ni crea despliegues.
+    coverage:
+      - health sin configuración; publicación 503
+      - health configurado; método no permitido 405
+      - datos inválidos, tamaño máximo, update inexistente y recibo falso
+      - proyecto nuevo y deployment de producción; 201 con QUEUED
+      - duplicado; 409 sin deployment adicional
+      - READY únicamente con alias exacto
+      - dominio sin asignación; DOMAIN_PENDING
+      - eliminar solo proyecto firmado
+      - cuota agotada; 429
+      - fallo de deployment; intento de limpiar proyecto nuevo
+manual:
+  status: Checklist para ejecutar en el navegador y Vercel; no automatizado por npm test.
+  prerequisites: Proyecto principal desplegado con variables correctas y cuota disponible.
+  scenarios:
+    - id: M01
+      action: Abrir el creador y completar una tienda con un producto.
+      expected: Vista previa con identidad y producto ingresados.
+    - id: M02
+      action: Seleccionar fotos propias de logo, portada y producto.
+      expected: Vista previa muestra los archivos sin pegar URLs.
+    - id: M03
+      action: Guardar prueba local y recargar navegador.
+      expected: Prueba visible en Mis publicaciones sin enlace público.
+    - id: M04
+      action: Publicar con un slug único y esperar estado READY.
+      expected: URL elegida abre la tienda desde otra sesión sin acceso a Vercel.
+    - id: M05
+      action: Buscar productos y agregarlos al carrito.
+      expected: El enlace de WhatsApp contiene el pedido; no cobra dinero.
+    - id: M06
+      action: Recuperar la publicación con la clave privada en otro navegador.
+      expected: Estado consultable; la clave no da acceso a otros proyectos.
+    - id: M07
+      action: Eliminar la tienda de prueba con su recibo.
+      expected: Proyecto eliminado en Vercel; la URL deja de servir la tienda.
+    - id: M08
+      action: Completar un nuevo formulario para modificar el contenido.
+      expected: Se crea otro proyecto; no hay actualización del anterior.
+ci:
+  path: .github/workflows/ci.yml
+  triggers: [push, pull_request, workflow_dispatch]
+  steps: [npm ci, npm test, npm run build]
+  requires_vercel_credentials: false

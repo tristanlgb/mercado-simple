@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {blankStore,demoStore,slugify,validateStore} from '../shared/store.ts';
+import {renderStore} from '../shared/render.ts';
+import {signReceipt,verifyReceipt} from '../server/manage.ts';
+const complete={...demoStore,phone:'+54 9 11 1234 5678'};
+test('slug strips accents and punctuation',()=>assert.equal(slugify('Tienda Ágil!'),'tienda-agil'));
+test('validation requires full store and product list',()=>{assert.ok(validateStore(blankStore()).length>0);assert.deepEqual(validateStore(complete),[]);assert.ok(validateStore({...complete,products:[]}).length);assert.ok(validateStore({...complete,products:[{...complete.products[0],image:'javascript:alert(1)'}]}).length)});
+test('generated instance does not contain creator, escapes markup and supports cart',()=>{const html=renderStore({...complete,title:'<script>x</script>'});assert.ok(html.includes('&lt;script&gt;x&lt;/script&gt;'));assert.ok(!html.includes('<script>x</script>'));assert.ok(!html.includes('id="create"'));assert.ok(html.includes('wa.me/'));assert.ok(html.includes('new Map()'));assert.ok(renderStore(complete,true).includes('id="create"'))});
+test('signed private receipt protects project and deployment from tampering',()=>{const key='x'.repeat(40),data={projectId:'prj_123',deploymentId:'dpl_123',title:'Mi tienda',slug:'mi-tienda',createdAt:'2026-01-01'};const receipt=signReceipt(data,key);assert.deepEqual(verifyReceipt(receipt,key),data);assert.throws(()=>verifyReceipt(receipt+'a',key));assert.throws(()=>verifyReceipt(receipt,'other'));});
+import {parseImage} from '../shared/images.ts';
+import {prepareStoreAssets} from '../server/assets.ts';
+const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXUsAAAAASUVORK5CYII=';
+test('uploaded images are validated and become isolated deployment files',()=>{const source={...complete,logo:png,heroImage:png,products:[{...complete.products[0],image:png}]};assert.deepEqual(validateStore(source),[]);assert.equal(parseImage(png,'logo')?.ext,'png');assert.equal(parseImage('data:image/webp;base64,'+png.split(',')[1],'logo'),null);assert.equal(parseImage('data:image/svg+xml;base64,PHN2Zy8+','logo'),null);const result=prepareStoreAssets(source);assert.deepEqual(result.files.map(x=>x.file),['assets/logo.png','assets/cover.png','assets/product-1.png']);assert.ok(result.files.every(x=>x.encoding==='base64'));const preview=renderStore(source);assert.ok(preview.includes('class="store-logo-img" src="data:image/png;base64,'));const published=renderStore(result.store);assert.ok(published.includes('src="/assets/logo.png"'));assert.ok(published.includes('src="/assets/product-1.png"'));assert.ok(!published.includes('data:image/png;base64,'));});

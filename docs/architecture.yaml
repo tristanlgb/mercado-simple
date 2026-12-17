@@ -1,0 +1,76 @@
+application:
+  name: Mercado Simple
+  purpose: Generar catálogos independientes y compartirlos mediante una URL.
+  frontend: React 18 + TypeScript + Vite
+  backend: Node.js serverless + TypeScript
+  platform: Vercel
+  database: null
+  checkout: WhatsApp, sin procesamiento de pagos
+components:
+  - path: src/main.tsx
+    responsibility: Formulario, vista previa, prueba local, publicaciones y recuperación.
+  - path: src/ImageUpload.tsx
+    responsibility: Seleccionar archivos de imagen y mostrar estado.
+  - path: src/upload.ts
+    responsibility: Decodificar, reducir dimensiones y volver a codificar fotos en Canvas.
+  - path: shared/store.ts
+    responsibility: Tipos Store, Product, Receipt, validación y ejemplo.
+  - path: shared/images.ts
+    responsibility: Validar formatos, cabeceras y tamaños de imágenes.
+  - path: shared/render.ts
+    responsibility: Generar HTML, CSS y JavaScript autónomos para cada catálogo.
+  - path: server/assets.ts
+    responsibility: Preparar archivos estáticos a partir de imágenes cargadas.
+  - path: server/manage.ts
+    responsibility: Validar, controlar cuota, llamar a Vercel, firmar recibos y gestionar proyectos.
+  - path: api/manage.js
+    responsibility: Bundle serverless compilado desde server/manage.ts.
+flows:
+  publish:
+    - El visitante abre el creador desde el engranaje o /?crear.
+    - Completa todo el formulario y sube fotos opcionales.
+    - El navegador optimiza imágenes y renderiza una vista previa.
+    - El frontend envía POST /api/manage con action publish y Store completo.
+    - El backend comprueba configuración, datos y cuota.
+    - El backend crea un proyecto nuevo en Vercel; si el nombre existe, devuelve 409.
+    - Genera HTML y archivos estáticos, solicita el deployment y firma el recibo.
+    - Devuelve 201 con estado QUEUED y clave privada.
+    - El frontend consulta status; READY exige que el alias elegido exista.
+  delete:
+    - La persona abre Mis publicaciones o recupera su recibo privado.
+    - El frontend solicita confirmación y envía action delete con el token.
+    - El backend comprueba la firma HMAC y elimina únicamente el proyecto identificado.
+    - El frontend retira la publicación de su lista local al confirmar el éxito.
+  changes:
+    - No hay endpoint de edición.
+    - Se requiere completar el formulario nuevamente y crear otra publicación.
+    - El administrador de Vercel conserva el acceso externo a sus proyectos.
+storage:
+  browser:
+    - key: mercado-publicaciones-v1
+      contents: Recibos privados y estados de las publicaciones
+    - key: mercado-pruebas-v1
+      contents: Catálogos de prueba local
+  vercel:
+    - Un proyecto nuevo por publicación
+    - HTML estático y archivos de imagen independientes
+limits:
+  products: {min: 1, max: 30}
+  slug_characters: {min: 3, max: 55}
+  original_image_bytes: 18874368
+  encoded_image_binary_bytes: {logo: 56320, hero: 143360, product: 81920}
+  request_bytes: 3900000
+  project_quota_default: 10
+  project_quota_window_hours: 24
+  cooldown_seconds: 60
+  concurrent_publications_per_instance: 1
+security:
+  public_creation: true
+  editing: false
+  management: HMAC-SHA256 con secreto exclusivo del backend; recibo bearer privado.
+  credentials: Variables de entorno del servidor, nunca VITE_ ni código del cliente.
+  quota: Cuenta proyectos recientes existentes; puede incluir otros proyectos y no es atómica ni distribuida.
+  recommended_for_production_scale:
+    - Protección antibots
+    - Límites distribuidos y persistentes
+    - Registro central y alertas de uso
