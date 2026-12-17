@@ -59,6 +59,7 @@ test('API /api/manage (Vercel simulado)', async t=>{
         if(c.path==='/v10/projects'){assert.equal(c.body.name,store.slug);return respond(201,{id:signed.projectId})}
         assert.equal(c.path,'/v13/deployments');assert.equal(c.method,'POST');
         assert.equal(c.body.project,signed.projectId);assert.equal(c.body.target,'production');
+        assert.equal(c.body.meta.mercadoSimple,'community-v3');assert.equal(c.body.meta.storeSlug,store.slug);assert.equal(c.body.meta.storeTitle,store.title);
         assert.ok(c.body.files.some((f:any)=>f.file==='assets/logo.png'&&f.encoding==='base64'));
         assert.ok(c.body.files.some((f:any)=>f.file==='index.html'&&!f.data.includes('id="create"')));
         return respond(201,{id:signed.deploymentId});

@@ -6,6 +6,7 @@ Proyecto de Tristan. Adaptado de un trabajo final de React: generaliza el catál
 
 - [Aplicación online](https://mercado-simple-web.vercel.app/)
 - [Abrir el creador](https://mercado-simple-web.vercel.app/?crear)
+- [Publicaciones de la comunidad](https://mercado-simple-web.vercel.app/?comunidad)
 - [Contrato de la API — OpenAPI YAML](docs/openapi.yaml)
 - [Arquitectura y flujo YAML](docs/architecture.yaml)
 - [Plan y resultados de pruebas YAML](docs/testing.yaml)
@@ -24,8 +25,8 @@ Los comercios reciben consultas y pedidos por WhatsApp. La tienda funciona como 
 4. Agregar entre 1 y 30 productos: nombre, categoría, descripción, precio, stock y foto.
 5. Revisar la vista previa en formato escritorio o móvil. Es posible guardar una prueba local, sin URL pública.
 6. Presionar **Publicar**. El servidor valida la solicitud, crea un proyecto nuevo y genera el deployment de producción.
-7. Entrar en **Mis publicaciones**. Cuando la API confirma el estado `READY` y el alias exacto, copiar y compartir la URL.
-8. Guardar en privado la clave de gestión. Sirve para recuperar, consultar o eliminar esa tienda desde otro navegador.
+7. Entrar en **Comunidad**. Todas las tiendas existentes de Mercado Simple se consultan directamente desde Vercel. Cuando el estado es Publicado (alias exacto verificado), copiar y compartir la URL.
+8. Cualquier visitante puede eliminar cualquier tienda de la comunidad, sin cuenta ni clave. La interfaz solicita escribir su nombre de URL para confirmar una eliminación irreversible.
 
 **Las tiendas no son editables desde Mercado Simple.** Para cambiar contenido, completar nuevamente el formulario y publicar otra tienda con otro nombre, o eliminar la anterior y comprobar si su nombre vuelve a estar disponible. Un administrador con acceso directo a Vercel conserva sus facultades sobre los proyectos.
 
@@ -37,7 +38,7 @@ Los comercios reciben consultas y pedidos por WhatsApp. La tienda funciona como 
 | Imágenes | Selección y compresión local de archivos; logo, portada, fotos de productos |
 | Catálogo | Navegación, categorías, búsqueda, carrito y consulta de compra vía WhatsApp |
 | Publicación | Proyecto y deployment separados, alias elegido por el usuario |
-| Gestión | Consultar estado, recuperar mediante clave privada y eliminar; sin edición |
+| Gestión colectiva | Listar y eliminar todas las tiendas de Mercado Simple sin identificación; sin edición |
 | Prueba local | Vista previa y catálogo guardado en localStorage, no publicado |
 
 ## Arquitectura
@@ -51,17 +52,17 @@ flowchart TD
  E --> F[API Vercel: crear proyecto nuevo]
  F --> G[Generar HTML y archivos de imagen]
  G --> H[Crear deployment de producción]
- H --> I[Recibo HMAC privado]
- I --> J[Consultar estado y verificar dominio]
+ H --> I[Marca interna de Mercado Simple]
+ I --> J[Listado colectivo desde Vercel]
  J --> K[URL pública de la tienda]
- I --> L[Eliminar proyecto autorizado]
+ J --> L[Confirmar nombre y verificar proyecto antes de eliminar]
 ```
 
 El frontend administra el formulario con estado React y genera una vista previa a partir de la misma plantilla que utiliza el servidor. El backend serverless vuelve a validar los datos: nunca confía solamente en el navegador.
 
 La función `server/manage.ts` hace llamadas HTTPS a la API de Vercel con credenciales disponibles exclusivamente en el servidor. Crea un proyecto nuevo (no reutiliza un proyecto existente). `shared/render.ts` genera el HTML, CSS y JavaScript del catálogo. `server/assets.ts` convierte los datos de imágenes en archivos con nombres asignados por el servidor. El resultado no necesita React, API propia ni base de datos para mostrar productos.
 
-La recuperación usa un recibo firmado con HMAC-SHA256 que contiene los IDs del proyecto y deployment. Quien posee el recibo puede consultar o eliminar ese proyecto; no otorga acceso a la cuenta de Vercel. No se guarda la clave de Vercel en las publicaciones.
+El registro colectivo se consulta directamente desde los proyectos existentes en Vercel, sin depender de localStorage ni de una base de datos adicional. Solo se incluyen proyectos del equipo configurado con la marca del generador en su deployment de producción (`public-v2` histórico o `community-v3`). La API devuelve exclusivamente identificadores, nombre, fecha, URL y estado. La eliminación verifica nuevamente equipo, marca, proyecto, deployment y nombre antes de llamar a Vercel. Los recibos HMAC anteriores se conservan por compatibilidad y para el seguimiento del alias; no son necesarios para administrar la comunidad.
 
 ### Estructura del repositorio
 
@@ -78,11 +79,13 @@ shared/
 server/
   manage.ts            # API, cuota, Vercel y firma de recibos
   assets.ts            # Generación de archivos estáticos de imágenes
+  community.ts         # Identificación y proyección segura de tiendas colectivas
 api/
   manage.js            # Bundle serverless generado desde server/manage.ts
 tests/
   store.test.ts        # Pruebas de validación, renderizado, imágenes y HMAC
   api.test.ts          # Pruebas del handler con Vercel simulado
+  community.test.ts    # Listado común, paginación y aislamiento de eliminación
   mocha/               # Pruebas unitarias con Mocha y Chai
   jasmine/             # Comportamiento del HTML generado
   supertest/           # Integración de la API HTTP
@@ -138,7 +141,9 @@ El build verifica TypeScript, vuelve a generar `api/manage.js` con esbuild y com
 | GET | /api/manage | Estado de configuración | 200, configured true/false |
 | POST | /api/manage | publish + store | 201, recibo y estado QUEUED |
 | POST | /api/manage | status + token | 200, recibo y estado actualizado |
-| POST | /api/manage | delete + token | 200, deleted: true |
+| POST | /api/manage | delete + token (compatibilidad) | 200, deleted: true |
+| POST | /api/manage | listCommunity | 200, publications |
+| POST | /api/manage | deleteCommunity + projectId + deploymentId + slug | 200, deleted: true |
 
 Para publicar se envía el objeto `Store` completo en JSON. La respuesta 201 significa que se solicitó el despliegue, no que la URL ya funcione. El estado se consulta hasta verificar que el alias elegido esté asignado al deployment. `DOMAIN_PENDING` o `DOMAIN_UNAVAILABLE` indican que el alias aún no está confirmado. No hay operación update.
 
@@ -171,10 +176,10 @@ El proceso de calidad utiliza Node Test Runner, Mocha, Chai, Jasmine, Supertest 
 
 | Herramienta | Alcance | Aprobadas | Fallidas |
 | --- | --- | ---: | ---: |
-| Node Test Runner | Validación y API simulada (incluye grupo padre) | 16 | 0 |
+| Node Test Runner | Validación y API colectiva simulada (incluye grupos padres) | 22 | 0 |
 | Mocha + Chai | Modelo, validaciones, seguridad, imágenes | 15 | 0 |
 | Jasmine | HTML, comportamiento y snapshot del catálogo | 9 | 0 |
-| Supertest | Contrato HTTP del backend | 13 | 0 |
+| Supertest | Contrato HTTP del backend | 16 | 0 |
 | Artillery | 115 usuarios virtuales, 230 solicitudes HTTP esperadas | 230 | 0 |
 
 Compilación TypeScript + esbuild + Vite: correcta.
@@ -205,12 +210,12 @@ La configuración [tests/load/artillery.yaml](tests/load/artillery.yaml) ejecuta
 | Solicitudes con estado esperado | 230/230 |
 | HTTP 200 / HTTP 400 | 115 / 115 |
 | Errores de red | 0 |
-| Latencia media | 0,8 ms |
+| Latencia media | 0,7 ms |
 | P95 | 1 ms |
-| P99 | 7,9 ms |
-| Máximo | 17 ms |
+| P99 | 4 ms |
+| Máximo | 30 ms |
 
-La aceptación exige 115 usuarios, 230 respuestas esperadas, cero fallos y P95 ≤ 500 ms. Se superó el criterio en la segunda corrida. La primera corrida del entorno devolvió 115 ECONNRESET; se corrigió la configuración de proxy para tráfico local y se preservó su resumen. Las cifras deben interpretarse **solo como prueba del handler local**, no como capacidad, concurrencia máxima ni velocidad de Vercel en producción.
+La aceptación exige 115 usuarios, 230 respuestas esperadas, cero fallos y P95 ≤ 500 ms. Se superó el criterio en la corrida de esta versión. La primera corrida del entorno devolvió 115 ECONNRESET; se corrigió la configuración de proxy para tráfico local y se preservó su resumen. Las cifras deben interpretarse **solo como prueba del handler local**, no como capacidad, concurrencia máxima ni velocidad de Vercel en producción.
 
 ### Evidencias
 
@@ -225,15 +230,19 @@ GitHub Actions instala dependencias, ejecuta las cinco suites, compila el proyec
 
 ## Seguridad, costos y limitaciones
 
-- El engranaje es solo un acceso discreto: la publicación es pública y sin login por diseño. No es una barrera de seguridad.
+- El engranaje es solo un acceso discreto: la publicación y eliminación colectiva son públicas y sin login por diseño. No es una barrera de seguridad. Cualquier visitante puede eliminar cualquier tienda de Mercado Simple; no hay restauración automática. Escribir el nombre de la URL evita errores accidentales, no es autenticación.
 - Hay una cuota basada en proyectos recientes del equipo en una ventana de 24 h (incluye creaciones manuales), pausa de 60 segundos por conexión y límite de operaciones simultáneas en la instancia. No son distribuidos ni atómicos, y eliminar un proyecto puede liberar cuota. No constituyen protección completa contra abuso.
-- Antes de escalar a muchos clientes, considerar protección antibots, limitación distribuida, registro persistente de publicaciones, auditoría, recuperación segura y alertas de consumo. Revisar plan, términos comerciales y límites de Vercel.
+- Antes de escalar a muchos clientes, considerar protección antibots, limitación distribuida, auditoría, copias de respaldo y recuperación segura y alertas de consumo. Revisar plan, términos comerciales y límites de Vercel.
 - El alias solicitado no se garantiza disponible. No se sobrescribe deliberadamente otro proyecto ni se reasignan dominios ajenos. Revisar la protección de producción si una tienda debe ser pública.
 - Las publicaciones no son editables desde la app; el propietario de la cuenta Vercel sí puede administrarlas externamente.
-- El recibo es una credencial de gestión: no compartirlo con compradores. No hay recuperación central si se pierde. Rotar el secreto sin una migración invalida recibos previos.
-- La lista del navegador y las pruebas locales están en localStorage, no en una base de datos común. El stock es informativo y estático, y el checkout de WhatsApp no procesa pagos.
+- El listado colectivo y las eliminaciones no requieren recibo ni registro. El recibo HMAC legado se mantiene para compatibilidad y seguimiento de estados; no debe divulgarse. La API no devuelve las credenciales de Vercel ni metadatos privados. Los demás proyectos no forman parte del listado y el endpoint colectivo rechaza eliminarlos.
+- Solo las pruebas locales y el seguimiento de publicaciones pendientes usan localStorage; el listado de tiendas reales se obtiene de Vercel y se refresca cada 15 segundos en la pestaña Comunidad. El stock es informativo y estático, y el checkout de WhatsApp no procesa pagos.
 - No subir datos sensibles o claves en los textos, imágenes o repositorio público. Las tiendas son visibles para cualquiera con el enlace.
 
 ## Autor
 
 **Tristan** — [GitHub](https://github.com/tristanlgb).
+
+### Verificación del modelo colectivo
+
+Se añadieron pruebas automatizadas de compatibilidad con tiendas históricas, listado paginado sin token, filtrado por equipo y metadata, exclusión de proyectos ajenos, protección ante identificadores incorrectos o desactualizados y borrado simulado. La eliminación real de tiendas existentes no forma parte de las pruebas.

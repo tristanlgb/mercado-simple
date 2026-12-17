@@ -5,10 +5,11 @@ application:
   backend: Node.js serverless + TypeScript
   platform: Vercel
   database: null
+  registry: Proyectos de Vercel identificados por metadata del deployment de producción.
   checkout: WhatsApp, sin procesamiento de pagos
 components:
   - path: src/main.tsx
-    responsibility: Formulario, vista previa, prueba local, publicaciones y recuperación.
+    responsibility: Formulario, vista previa, prueba local y listado colectivo.
   - path: src/ImageUpload.tsx
     responsibility: Seleccionar archivos de imagen y mostrar estado.
   - path: src/upload.ts
@@ -23,6 +24,8 @@ components:
     responsibility: Preparar archivos estáticos a partir de imágenes cargadas.
   - path: server/manage.ts
     responsibility: Validar, controlar cuota, llamar a Vercel, firmar recibos y gestionar proyectos.
+  - path: server/community.ts
+    responsibility: Identificar tiendas por equipo y metadata de producción; exponer solo información pública.
   - path: api/manage.js
     responsibility: Bundle serverless compilado desde server/manage.ts.
 flows:
@@ -34,13 +37,19 @@ flows:
     - El backend comprueba configuración, datos y cuota.
     - El backend crea un proyecto nuevo en Vercel; si el nombre existe, devuelve 409.
     - Genera HTML y archivos estáticos, solicita el deployment y firma el recibo.
-    - Devuelve 201 con estado QUEUED y clave privada.
+    - Marca el deployment con community-v3, el slug y el título; devuelve 201 con estado QUEUED y recibo de seguimiento.
     - El frontend consulta status; READY exige que el alias elegido exista.
+  list:
+    - Cualquier persona abre Comunidad o /?comunidad, sin identificación.
+    - El backend enumera proyectos Vercel paginados y verifica equipo y marca public-v2 o community-v3 de producción.
+    - Solo devuelve proyecto, deployment, slug, título, URL, fecha y estado de las tiendas.
+    - El frontend refresca el listado cada 15 segundos mientras la pestaña está abierta.
   delete:
-    - La persona abre Mis publicaciones o recupera su recibo privado.
-    - El frontend solicita confirmación y envía action delete con el token.
-    - El backend comprueba la firma HMAC y elimina únicamente el proyecto identificado.
-    - El frontend retira la publicación de su lista local al confirmar el éxito.
+    - Cualquier persona selecciona una tienda de la comunidad y confirma su slug.
+    - El frontend envía action deleteCommunity con projectId, deploymentId y slug.
+    - El backend vuelve a consultar el proyecto y verifica equipo, marca del generador e identidad exacta.
+    - Elimina solamente el proyecto verificado y vuelve a consultar el listado.
+    - No hay registro de identidad ni restauración automática.
   changes:
     - No hay endpoint de edición.
     - Se requiere completar el formulario nuevamente y crear otra publicación.
@@ -48,7 +57,7 @@ flows:
 storage:
   browser:
     - key: mercado-publicaciones-v1
-      contents: Recibos privados y estados de las publicaciones
+      contents: Recibos de seguimiento de publicaciones pendientes; no es el registro colectivo
     - key: mercado-pruebas-v1
       contents: Catálogos de prueba local
   vercel:
@@ -67,10 +76,12 @@ limits:
 security:
   public_creation: true
   editing: false
-  management: HMAC-SHA256 con secreto exclusivo del backend; recibo bearer privado.
+  public_deletion: true
+  management: Administración colectiva sin identificación. Recibos HMAC legados para compatibilidad y seguimiento.
+  project_isolation: Validación del equipo y marca de producción; los proyectos ajenos se rechazan.
   credentials: Variables de entorno del servidor, nunca VITE_ ni código del cliente.
   quota: Cuenta proyectos recientes existentes; puede incluir otros proyectos y no es atómica ni distribuida.
   recommended_for_production_scale:
     - Protección antibots
     - Límites distribuidos y persistentes
-    - Registro central y alertas de uso
+    - Auditoría, copias de respaldo y alertas de uso

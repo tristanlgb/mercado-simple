@@ -1,11 +1,12 @@
 openapi: 3.1.0
 info:
   title: Mercado Simple API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Publicación de catálogos estáticos en proyectos independientes de Vercel.
     No se requiere cuenta de Vercel para usar el formulario. Las credenciales
-    se mantienen en el servidor. El recibo privado autoriza consulta y eliminación.
+    se mantienen en el servidor. El listado y borrado colectivo son públicos.
+    Solo se gestionan proyectos identificados como tiendas de Mercado Simple.
     No existe una operación de edición.
 servers:
   - url: https://mercado-simple-web.vercel.app
@@ -33,7 +34,9 @@ paths:
       summary: Publicar, consultar estado o eliminar una tienda
       description: |
         publish es público y está sujeto a cuota y disponibilidad del nombre.
-        status y delete requieren el recibo firmado en token dentro del cuerpo.
+        listCommunity y deleteCommunity son públicos, sin identificación.
+        El servidor verifica equipo, marca, proyecto y deployment antes de eliminar.
+        status y delete se mantienen por compatibilidad con recibos firmados.
         Si el deployment se creó, 201 no garantiza todavía una URL disponible.
         El límite del cuerpo JSON es 3900000 bytes.
       requestBody:
@@ -45,12 +48,16 @@ paths:
                 - $ref: '#/components/schemas/PublishRequest'
                 - $ref: '#/components/schemas/StatusRequest'
                 - $ref: '#/components/schemas/DeleteRequest'
+                - $ref: '#/components/schemas/ListCommunityRequest'
+                - $ref: '#/components/schemas/DeleteCommunityRequest'
               discriminator:
                 propertyName: action
                 mapping:
                   publish: '#/components/schemas/PublishRequest'
                   status: '#/components/schemas/StatusRequest'
                   delete: '#/components/schemas/DeleteRequest'
+                  listCommunity: '#/components/schemas/ListCommunityRequest'
+                  deleteCommunity: '#/components/schemas/DeleteCommunityRequest'
             examples:
               publish:
                 summary: Ejemplo de tienda ficticia
@@ -83,12 +90,18 @@ paths:
                 value: {action: delete, token: RECIBO_PRIVADO_DE_EJEMPLO}
       responses:
         '200':
-          description: Estado actualizado o proyecto eliminado
+          description: Listado colectivo, estado actualizado o proyecto eliminado
           content:
             application/json:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/Receipt'
+                  - type: object
+                    required: [publications]
+                    properties:
+                      publications:
+                        type: array
+                        items: {$ref: '#/components/schemas/CommunityPublication'}
                   - type: object
                     required: [deleted]
                     properties:
@@ -109,12 +122,12 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
         '403':
-          description: Recibo inválido o deployment no correspondiente al proyecto
+          description: Recibo inválido, proyecto ajeno o deployment no correspondiente al proyecto
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
         '409':
-          description: Nombre ocupado o conflicto
+          description: Nombre ocupado, conflicto o identidad de tienda desactualizada
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
@@ -216,6 +229,31 @@ components:
       properties:
         action: {const: delete}
         token: {$ref: '#/components/schemas/ManagementToken'}
+    ListCommunityRequest:
+      type: object
+      required: [action]
+      properties:
+        action: {const: listCommunity}
+    DeleteCommunityRequest:
+      type: object
+      required: [action, projectId, deploymentId, slug]
+      description: Eliminación irreversible y pública, sin identificación.
+      properties:
+        action: {const: deleteCommunity}
+        projectId: {type: string, pattern: "^prj_[A-Za-z0-9]+$"}
+        deploymentId: {type: string, pattern: "^dpl_[A-Za-z0-9]+$"}
+        slug: {type: string}
+    CommunityPublication:
+      type: object
+      required: [projectId, deploymentId, slug, title, createdAt, url, state]
+      properties:
+        projectId: {type: string}
+        deploymentId: {type: string}
+        slug: {type: string}
+        title: {type: string}
+        createdAt: {type: string, format: date-time}
+        url: {type: string, format: uri}
+        state: {type: string}
     ManagementToken:
       type: string
       maxLength: 3000

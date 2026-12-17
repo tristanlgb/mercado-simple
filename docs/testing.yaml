@@ -3,9 +3,9 @@ verification:
   environment: Node.js 24
   command: npm test
   result: passed
-  reported_tests: 16
+  reported_tests: 22
   failures: 0
-  note: El contador de Node incluye el grupo padre de las pruebas API.
+  note: El contador de Node incluye los grupos padres de las pruebas API y comunidad.
   build:
     command: npm run build
     result: passed
@@ -31,6 +31,14 @@ automated:
       - eliminar solo proyecto firmado
       - cuota agotada; 429
       - fallo de deployment; intento de limpiar proyecto nuevo
+  - file: tests/community.test.ts
+    external_api: Simulada; nunca elimina una tienda real.
+    coverage:
+      - metadata histórica public-v2 y nueva community-v3
+      - listado público paginado y campos mínimos
+      - rechazo de proyectos ajenos, de otro equipo o con datos obsoletos
+      - eliminación pública simulada de proyecto verificado
+      - error de Vercel no se transforma en lista vacía
 manual:
   status: Checklist para ejecutar en el navegador y Vercel; no automatizado por npm test.
   prerequisites: Proyecto principal desplegado con variables correctas y cuota disponible.
@@ -43,7 +51,7 @@ manual:
       expected: Vista previa muestra los archivos sin pegar URLs.
     - id: M03
       action: Guardar prueba local y recargar navegador.
-      expected: Prueba visible en Mis publicaciones sin enlace público.
+      expected: Prueba visible separadamente en Comunidad, sin enlace público.
     - id: M04
       action: Publicar con un slug único y esperar estado READY.
       expected: URL elegida abre la tienda desde otra sesión sin acceso a Vercel.
@@ -51,10 +59,10 @@ manual:
       action: Buscar productos y agregarlos al carrito.
       expected: El enlace de WhatsApp contiene el pedido; no cobra dinero.
     - id: M06
-      action: Recuperar la publicación con la clave privada en otro navegador.
-      expected: Estado consultable; la clave no da acceso a otros proyectos.
+      action: Abrir Comunidad en otro navegador sin identificación.
+      expected: Todas las tiendas de Mercado Simple aparecen; las ajenas quedan excluidas.
     - id: M07
-      action: Eliminar la tienda de prueba con su recibo.
+      action: Eliminar solamente una tienda creada específicamente para la prueba, confirmando su slug.
       expected: Proyecto eliminado en Vercel; la URL deja de servir la tienda.
     - id: M08
       action: Completar un nuevo formulario para modificar el contenido.
@@ -87,8 +95,8 @@ additional_suites:
     version: '7.3.2'
     command: npm run test:supertest
     report: reports/supertest.json
-    scope: HTTP sobre el handler real con un adaptador Node y Vercel simulado.
-    result: {passed: 13, failed: 0}
+    scope: HTTP sobre el handler real con un adaptador Node y Vercel simulado, incluido listado y borrado colectivo.
+    result: {passed: 16, failed: 0}
   artillery:
     version: '2.0.34'
     command: npm run test:artillery
@@ -108,8 +116,8 @@ additional_suites:
       expected_http_200: 115
       expected_http_400: 115
       network_errors: 0
-      response_time_ms: {mean: 0.8, median: 1, p95: 1, p99: 7.9, max: 17}
-      reported_request_rate_per_second: 22
+      response_time_ms: {mean: 0.7, median: 0, p95: 1, p99: 4, max: 30}
+      reported_request_rate_per_second: 21
     acceptance: {users: 115, requests: 230, failed_users: 0, max_p95_ms: 500}
     result: passed
     initial_attempt: 

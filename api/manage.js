@@ -80,6 +80,37 @@ var demoStore = { title: "Forma & Casa", slug: "forma-y-casa", tagline: "Peque\x
   { id: "4", name: "Textil Bruma", description: "Texturas suaves y tonos naturales.", category: "Textiles", price: 24e3, stock: 12, image: img("photo-1600369672770-985fd30004eb") }
 ] };
 
+// server/community.ts
+var COMMUNITY_MARKERS = /* @__PURE__ */ new Set(["public-v2", "community-v3"]);
+var validProjectId = (value) => typeof value === "string" && /^prj_[A-Za-z0-9]+$/.test(value);
+var validDeploymentId = (value) => typeof value === "string" && /^dpl_[A-Za-z0-9]+$/.test(value);
+var validSlug = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9-]{1,53}[a-z0-9]$/.test(value) && !value.includes("--");
+var isMarker = (meta) => COMMUNITY_MARKERS.has(meta?.mercadoSimple);
+function communityPublication(project, teamId) {
+  if (!project || project.accountId !== teamId || !validProjectId(project.id) || !validSlug(project.name)) return null;
+  const slug = project.name;
+  const latest = Array.isArray(project.latestDeployments) ? project.latestDeployments : [];
+  const production = project.targets?.production;
+  let snapshot;
+  if (production && validDeploymentId(production.id)) {
+    const matching = latest.find((d) => d?.id === production.id);
+    snapshot = { ...matching, ...production, meta: production.meta?.mercadoSimple ? production.meta : matching?.meta };
+  } else {
+    snapshot = latest.find((d) => d?.target === "production");
+  }
+  if (!snapshot || !validDeploymentId(snapshot.id) || !isMarker(snapshot.meta)) return null;
+  if (snapshot.meta.mercadoSimple === "community-v3" && snapshot.meta.storeSlug !== slug) return null;
+  if (snapshot.projectId && snapshot.projectId !== project.id) return null;
+  const created = new Date(snapshot.createdAt ?? project.createdAt);
+  if (!Number.isFinite(created.valueOf())) return null;
+  const displayTitle = snapshot.meta.storeTitle;
+  const title = typeof displayTitle === "string" && displayTitle.trim() && displayTitle.length <= 65 ? displayTitle : slug.split("-").map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(" ");
+  const alias = slug + ".vercel.app";
+  let state = typeof snapshot.readyState === "string" ? snapshot.readyState : "QUEUED";
+  if (state === "READY" && !(Array.isArray(snapshot.alias) && snapshot.alias.includes(alias))) state = "DOMAIN_PENDING";
+  return { projectId: project.id, deploymentId: snapshot.id, slug, title, createdAt: created.toISOString(), url: "https://" + alias, state };
+}
+
 // server/assets.ts
 function prepareStoreAssets(input) {
   const files = [];
@@ -191,6 +222,34 @@ async function checkQuota(req) {
   throw new VercelError(503, "No se pudo comprobar el l\xEDmite de publicaciones.");
 }
 var result = (d, state) => ({ ...d, token: signReceipt(d), url: "https://" + d.slug + ".vercel.app", state });
+async function listCommunity() {
+  const rows = [];
+  let cursor;
+  const seen = /* @__PURE__ */ new Set();
+  for (let i = 0; i < 20; i++) {
+    const page = await vercel("/v9/projects?limit=100" + (cursor ? "&from=" + encodeURIComponent(cursor) : ""));
+    if (!Array.isArray(page.projects)) throw new VercelError(503, "No se pudo consultar el cat\xE1logo colectivo.");
+    for (const project of page.projects) {
+      const publication = communityPublication(project, process.env.VERCEL_TEAM_ID || "");
+      if (publication && !rows.some((r) => r.projectId === publication.projectId)) rows.push(publication);
+    }
+    const next = page.pagination?.next;
+    if (!next) return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    cursor = String(next);
+    if (seen.has(cursor)) break;
+    seen.add(cursor);
+  }
+  throw new VercelError(503, "No se pudo consultar el listado completo de la comunidad.");
+}
+async function currentCommunity(projectId) {
+  try {
+    const project = await vercel("/v9/projects/" + encodeURIComponent(projectId));
+    return project.id === projectId ? communityPublication(project, process.env.VERCEL_TEAM_ID || "") : null;
+  } catch (e2) {
+    if (e2 instanceof VercelError && e2.status === 404) return null;
+    throw e2;
+  }
+}
 async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method === "GET") return res.status(200).json({ configured: configured() });
@@ -200,6 +259,24 @@ async function handler(req, res) {
     let body = req.body;
     if (typeof body === "string") body = JSON.parse(body);
     if (!body || typeof body !== "object" || imagePayloadSize(body) > MAX_PUBLISH_BYTES) return res.status(400).json({ error: "Solicitud inv\xE1lida o demasiado grande." });
+    if (body.action === "listCommunity") {
+      return res.status(200).json({ publications: await listCommunity() });
+    }
+    if (body.action === "deleteCommunity") {
+      if (!validProjectId(body.projectId) || !validDeploymentId(body.deploymentId) || typeof body.slug !== "string")
+        return res.status(400).json({ error: "Solicitud de eliminaci\xF3n inv\xE1lida." });
+      const publication = await currentCommunity(body.projectId);
+      if (!publication) return res.status(403).json({ error: "Este proyecto no pertenece a Mercado Simple o ya no existe." });
+      if (publication.deploymentId !== body.deploymentId || publication.slug !== body.slug)
+        return res.status(409).json({ error: "La publicaci\xF3n cambi\xF3. Actualiz\xE1 el listado antes de eliminar." });
+      try {
+        await vercel("/v9/projects/" + encodeURIComponent(publication.projectId), "DELETE");
+      } catch (e2) {
+        if (!(e2 instanceof VercelError && e2.status === 404)) throw e2;
+      }
+      console.info("Community publication deleted:", publication.projectId);
+      return res.status(200).json({ deleted: true });
+    }
     if (body.action === "publish") {
       const store = body.store, errors = validateStore(store);
       if (errors.length) return res.status(400).json({ error: errors.join(" ") });
@@ -221,7 +298,7 @@ async function handler(req, res) {
             name: store.slug,
             project: project.id,
             target: "production",
-            meta: { mercadoSimple: "public-v2", publisherFingerprint: ip },
+            meta: { mercadoSimple: "community-v3", storeSlug: store.slug, storeTitle: store.title, publisherFingerprint: ip },
             files: [...prepared.files, { file: "index.html", data: html }, { file: "vercel.json", data: JSON.stringify({ framework: null, buildCommand: "", installCommand: "", outputDirectory: "." }) }],
             projectSettings: { framework: null, buildCommand: "", installCommand: "", outputDirectory: "." }
           });

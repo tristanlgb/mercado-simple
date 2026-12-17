@@ -1,5 +1,6 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
-import {validateStore,type Store,type Receipt} from '../shared/store.ts';
+import {validateStore,type Store,type Receipt,type CommunityPublication} from '../shared/store.ts';
+import {communityPublication,validProjectId,validDeploymentId} from './community.ts';
 import {MAX_PUBLISH_BYTES,imagePayloadSize} from '../shared/images.ts';
 import {prepareStoreAssets} from './assets.ts';
 import {renderStore} from '../shared/render.ts';
@@ -33,6 +34,28 @@ async function checkQuota(req:Req){const now=Date.now(),ip=fingerprint(req);for(
  throw new VercelError(503,'No se pudo comprobar el límite de publicaciones.');
 }
 const result=(d:Signed,state:string):Receipt=>({...d,token:signReceipt(d),url:'https://'+d.slug+'.vercel.app',state});
+async function listCommunity():Promise<CommunityPublication[]>{
+ const rows:CommunityPublication[]=[];let cursor:string|undefined;const seen=new Set<string>();
+ for(let i=0;i<20;i++){
+  const page=await vercel('/v9/projects?limit=100'+(cursor?'&from='+encodeURIComponent(cursor):''));
+  if(!Array.isArray(page.projects))throw new VercelError(503,'No se pudo consultar el catálogo colectivo.');
+  for(const project of page.projects){
+   const publication=communityPublication(project,process.env.VERCEL_TEAM_ID||'');
+   if(publication&&!rows.some(r=>r.projectId===publication.projectId))rows.push(publication);
+  }
+  const next=page.pagination?.next;
+  if(!next)return rows.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  cursor=String(next);if(seen.has(cursor))break;seen.add(cursor);
+ }
+ throw new VercelError(503,'No se pudo consultar el listado completo de la comunidad.');
+}
+async function currentCommunity(projectId:string){
+ try {
+  const project=await vercel('/v9/projects/'+encodeURIComponent(projectId));
+  return project.id===projectId?communityPublication(project,process.env.VERCEL_TEAM_ID||''):null;
+ }catch(e){if(e instanceof VercelError&&e.status===404)return null;throw e}
+}
+
 export default async function handler(req:Req,res:Res){
  res.setHeader('Cache-Control','no-store');
  if(req.method==='GET')return res.status(200).json({configured:configured()});
@@ -40,6 +63,22 @@ export default async function handler(req:Req,res:Res){
  if(!configured())return res.status(503).json({error:'El servicio de publicación todavía no está habilitado. Contactá al administrador.'});
  try{
    let body:any=req.body;if(typeof body==='string')body=JSON.parse(body);if(!body||typeof body!=='object'||imagePayloadSize(body)>MAX_PUBLISH_BYTES)return res.status(400).json({error:'Solicitud inválida o demasiado grande.'});
+   if(body.action==='listCommunity'){
+    return res.status(200).json({publications:await listCommunity()});
+   }
+   if(body.action==='deleteCommunity'){
+    // Deliberately collaborative: no user registration or receipt is required.
+    // Revalidate the live project and deployment before any destructive call.
+    if(!validProjectId(body.projectId)||!validDeploymentId(body.deploymentId)||typeof body.slug!=='string')
+     return res.status(400).json({error:'Solicitud de eliminación inválida.'});
+    const publication=await currentCommunity(body.projectId);
+    if(!publication)return res.status(403).json({error:'Este proyecto no pertenece a Mercado Simple o ya no existe.'});
+    if(publication.deploymentId!==body.deploymentId||publication.slug!==body.slug)
+     return res.status(409).json({error:'La publicación cambió. Actualizá el listado antes de eliminar.'});
+    try{await vercel('/v9/projects/'+encodeURIComponent(publication.projectId),'DELETE')}catch(e){if(!(e instanceof VercelError&&e.status===404))throw e}
+    console.info('Community publication deleted:',publication.projectId);
+    return res.status(200).json({deleted:true});
+   }
    if(body.action==='publish'){
     const store=body.store as Store,errors=validateStore(store);if(errors.length)return res.status(400).json({error:errors.join(' ')});
     if(activePublications>=1)return res.status(429).json({error:'Hay una publicación en curso. Intentá de nuevo en unos segundos.'});
@@ -54,7 +93,7 @@ export default async function handler(req:Req,res:Res){
       const prepared=prepareStoreAssets(store);
       const html=renderStore(prepared.store,false);
       const deployment=await vercel('/v13/deployments?forceNew=1&skipAutoDetectionConfirmation=1','POST',{
-       name:store.slug,project:project.id,target:'production',meta:{mercadoSimple:'public-v2',publisherFingerprint:ip},
+       name:store.slug,project:project.id,target:'production',meta:{mercadoSimple:'community-v3',storeSlug:store.slug,storeTitle:store.title,publisherFingerprint:ip},
        files:[...prepared.files,{file:'index.html',data:html},{file:'vercel.json',data:JSON.stringify({framework:null,buildCommand:'',installCommand:'',outputDirectory:'.'})}],
        projectSettings:{framework:null,buildCommand:'',installCommand:'',outputDirectory:'.'}
       });

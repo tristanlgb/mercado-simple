@@ -5,7 +5,12 @@
   "failed": 0,
   "cases": [
     {
-      "name": "Jasmine | comportamiento de la tienda generada produce un snapshot independiente de futuras modificaciones",
+      "name": "Jasmine | comportamiento de la tienda generada genera un documento HTML con identidad y producto",
+      "status": "passed",
+      "failedExpectations": []
+    },
+    {
+      "name": "Jasmine | comportamiento de la tienda generada muestra la moneda configurada",
       "status": "passed",
       "failedExpectations": []
     },
@@ -20,22 +25,12 @@
       "failedExpectations": []
     },
     {
-      "name": "Jasmine | comportamiento de la tienda generada genera un documento HTML con identidad y producto",
+      "name": "Jasmine | comportamiento de la tienda generada produce un snapshot independiente de futuras modificaciones",
       "status": "passed",
       "failedExpectations": []
     },
     {
-      "name": "Jasmine | comportamiento de la tienda generada habilita el creador solamente en el catálogo de ejemplo",
-      "status": "passed",
-      "failedExpectations": []
-    },
-    {
-      "name": "Jasmine | comportamiento de la tienda generada muestra la moneda configurada",
-      "status": "passed",
-      "failedExpectations": []
-    },
-    {
-      "name": "Jasmine | comportamiento de la tienda generada no incluye el creador dentro de una tienda publicada",
+      "name": "Jasmine | comportamiento de la tienda generada incluye búsqueda, categoría y carrito",
       "status": "passed",
       "failedExpectations": []
     },
@@ -45,7 +40,12 @@
       "failedExpectations": []
     },
     {
-      "name": "Jasmine | comportamiento de la tienda generada incluye búsqueda, categoría y carrito",
+      "name": "Jasmine | comportamiento de la tienda generada no incluye el creador dentro de una tienda publicada",
+      "status": "passed",
+      "failedExpectations": []
+    },
+    {
+      "name": "Jasmine | comportamiento de la tienda generada habilita el creador solamente en el catálogo de ejemplo",
       "status": "passed",
       "failedExpectations": []
     }

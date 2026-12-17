@@ -1,7 +1,8 @@
 import {validImage,imagePayloadSize,MAX_PUBLISH_BYTES} from './images.ts';
 export type Product = {id:string; name:string; description:string; category:string; price:number; image:string; stock:number};
 export type Store = {title:string; slug:string; tagline:string; description:string; about:string; phone:string; address:string; email:string; currency:'ARS'|'USD'|'EUR'; color:string; logo?:string; heroImage:string; products:Product[]};
-export type Receipt = {projectId:string; deploymentId:string; slug:string; title:string; token:string; createdAt:string; url:string; state:string};
+export type CommunityPublication = {projectId:string; deploymentId:string; slug:string; title:string; createdAt:string; url:string; state:string};
+export type Receipt = CommunityPublication & {token:string};
 export const blankProduct = ():Product => ({id:crypto.randomUUID(),name:'',description:'',category:'',price:0,stock:1,image:''});
 export const blankStore = ():Store => ({title:'',slug:'',tagline:'',description:'',about:'',phone:'',address:'',email:'',currency:'ARS',color:'#34624b',logo:'',heroImage:'',products:[blankProduct()]});
 export const slugify=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55).replace(/-$/,'');
