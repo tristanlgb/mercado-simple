@@ -1,0 +1,31 @@
+{
+  "target": "local http://127.0.0.1:4175",
+  "thresholds": {
+    "expectedUsers": 115,
+    "expectedRequests": 230,
+    "maxP95Ms": 500,
+    "maxFailedUsers": 0
+  },
+  "passed": true,
+  "requests": 230,
+  "ok": 115,
+  "invalid": 115,
+  "created": 115,
+  "completed": 115,
+  "failed": 0,
+  "errors": 0,
+  "latencyMs": {
+    "min": 0,
+    "max": 17,
+    "count": 230,
+    "mean": 0.8,
+    "p50": 1,
+    "median": 1,
+    "p75": 1,
+    "p90": 1,
+    "p95": 1,
+    "p99": 7.9,
+    "p999": 8.9
+  },
+  "rps": 22
+}

@@ -1,0 +1,18 @@
+{
+  "target": "local http://127.0.0.1:4175",
+  "thresholds": {
+    "expectedUsers": 115,
+    "expectedRequests": 230,
+    "maxP95Ms": 500,
+    "maxFailedUsers": 0
+  },
+  "passed": false,
+  "requests": 115,
+  "ok": 0,
+  "invalid": 0,
+  "created": 115,
+  "completed": 0,
+  "failed": 115,
+  "errors": 115,
+  "rps": 15
+}

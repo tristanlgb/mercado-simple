@@ -83,12 +83,19 @@ api/
 tests/
   store.test.ts        # Pruebas de validación, renderizado, imágenes y HMAC
   api.test.ts          # Pruebas del handler con Vercel simulado
+  mocha/               # Pruebas unitarias con Mocha y Chai
+  jasmine/             # Comportamiento del HTML generado
+  supertest/           # Integración de la API HTTP
+  helpers/             # Fixtures y adaptador HTTP local
+  load/artillery.yaml  # Escenarios de carga locales
+scripts/               # Runners y generación de informes
+reports/               # Evidencias JSON y resumen de resultados
 docs/
   openapi.yaml         # Contrato HTTP OpenAPI 3.1
   architecture.yaml    # Componentes, flujos y límites
   testing.yaml         # Estrategia, escenarios y verificación manual
 .github/workflows/
-  ci.yml               # CI: instalación reproducible, pruebas y compilación
+  ci.yml               # CI: pruebas, carga local, compilación e informes
 vercel.json            # Configuración de build y función serverless
 ```
 
@@ -99,7 +106,7 @@ Requisitos: Git, Node.js 24 (versión usada para ejecutar las pruebas), npm y un
 ```bash
 git clone https://github.com/tristanlgb/mercado-simple.git
 cd mercado-simple
-npm ci
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
 npm run dev
 ```
 
@@ -158,18 +165,63 @@ El servidor comprueba tipos, tamaño y cabeceras de archivos, asigna nombres com
 
 ## Pruebas y CI
 
+El proceso de calidad utiliza Node Test Runner, Mocha, Chai, Jasmine, Supertest y Artillery. Las pruebas no necesitan credenciales ni crean proyectos reales.
+
+**Resultados de ejecución local — 17 de diciembre de 2026 (Node 24.24.0).**
+
+| Herramienta | Alcance | Aprobadas | Fallidas |
+| --- | --- | ---: | ---: |
+| Node Test Runner | Validación y API simulada (incluye grupo padre) | 16 | 0 |
+| Mocha + Chai | Modelo, validaciones, seguridad, imágenes | 15 | 0 |
+| Jasmine | HTML, comportamiento y snapshot del catálogo | 9 | 0 |
+| Supertest | Contrato HTTP del backend | 13 | 0 |
+| Artillery | 115 usuarios virtuales, 230 solicitudes HTTP esperadas | 230 | 0 |
+
+Compilación TypeScript + esbuild + Vite: correcta.
+
+### Ejecutar
+
 ```bash
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
 npm test
+npm run test:mocha
+npm run test:jasmine
+npm run test:supertest
+npm run test:artillery
 npm run build
+# Ejecutar todas las suites (incluida carga):
+npm run test:all
 ```
 
-**Verificación local: 16 pruebas aprobadas, 0 fallidas (incluido el grupo padre de integración), y build correcto.**
+En PowerShell se puede establecer la variable antes de `npm ci`: `$env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"`. Las pruebas de Artillery usan HTTP, sin navegador. `npm run test:chai` es un alias de la suite Mocha + Chai, no un conjunto independiente.
 
-- Pruebas unitarias: normalización del slug, validación del catálogo, escape de HTML y carrito, integridad de recibos e imágenes.
-- API con Vercel simulado: health, métodos, validación, publicación, duplicados, alias exacto, estado pendiente, eliminación, cuota y limpieza ante fallos.
-- CI en GitHub Actions: Node 24, `npm ci`, `npm test` y `npm run build` al subir cambios, abrir PR o iniciar manualmente. No requiere credenciales de hosting ni crea tiendas.
+### Resultados de Artillery
 
-El conjunto simulado no consume recursos de Vercel. No sustituye a una prueba de integración real con la API ni a pruebas de navegador. Consultar [docs/testing.yaml](docs/testing.yaml) para reproducir el flujo manual.
+La configuración [tests/load/artillery.yaml](tests/load/artillery.yaml) ejecuta 20 segundos de llegadas (3, 5 y 10 usuarios/s en tres fases). Cada usuario hace un GET de configuración y un POST con datos inválidos. El estado 400 es una respuesta intencional y correcta a esa solicitud.
+
+| Métrica | Resultado |
+| --- | ---: |
+| Usuarios virtuales completados | 115/115 |
+| Solicitudes con estado esperado | 230/230 |
+| HTTP 200 / HTTP 400 | 115 / 115 |
+| Errores de red | 0 |
+| Latencia media | 0,8 ms |
+| P95 | 1 ms |
+| P99 | 7,9 ms |
+| Máximo | 17 ms |
+
+La aceptación exige 115 usuarios, 230 respuestas esperadas, cero fallos y P95 ≤ 500 ms. Se superó el criterio en la segunda corrida. La primera corrida del entorno devolvió 115 ECONNRESET; se corrigió la configuración de proxy para tráfico local y se preservó su resumen. Las cifras deben interpretarse **solo como prueba del handler local**, no como capacidad, concurrencia máxima ni velocidad de Vercel en producción.
+
+### Evidencias
+
+- [Informe Mocha + Chai](reports/mocha.json)
+- [Informe Jasmine](reports/jasmine.json)
+- [Informe Supertest](reports/supertest.json)
+- [Informe Artillery completo](reports/artillery.json) · [resumen](reports/artillery-summary.json) · [primer intento fallido](reports/artillery-initial-attempt.json)
+- [Metodología YAML](docs/testing.yaml)
+- [Guía de informes](reports/README.md)
+
+GitHub Actions instala dependencias, ejecuta las cinco suites, compila el proyecto y publica los informes JSON como artefactos de cada ejecución. No usa secretos de Vercel ni publica tiendas. El adaptador HTTP de pruebas ejecuta el mismo handler sin infraestructura de producción. Las pruebas del HTML no sustituyen una prueba de navegador; las pruebas simuladas no sustituyen una integración real con Vercel.
 
 ## Seguridad, costos y limitaciones
 

@@ -1,0 +1,31 @@
+# Solo para el adaptador de pruebas local; nunca apuntar a producción.
+config:
+  target: 'http://127.0.0.1:4175'
+  phases:
+    - name: calentamiento
+      duration: 5
+      arrivalRate: 3
+    - name: carga sostenida
+      duration: 10
+      arrivalRate: 5
+    - name: pico moderado
+      duration: 5
+      arrivalRate: 10
+  http:
+    timeout: 5
+  plugins:
+    expect: {}
+scenarios:
+  - name: consultar configuración y validar solicitud inválida
+    flow:
+      - get:
+          url: /api/manage
+          expect:
+            - statusCode: 200
+      - post:
+          url: /api/manage
+          json:
+            action: publish
+            store: {}
+          expect:
+            - statusCode: 400

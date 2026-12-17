@@ -7,18 +7,29 @@
     "dev": "vite",
     "build": "tsc --noEmit && npm run build:api && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "build:api": "esbuild server/manage.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/manage.js"
+    "build:api": "esbuild server/manage.ts --bundle --platform=node --format=esm --target=node22 --outfile=api/manage.js",
+    "test:mocha": "node scripts/run-mocha.mjs mocha",
+    "test:chai": "npm run test:mocha",
+    "test:jasmine": "node scripts/run-jasmine.mjs",
+    "test:supertest": "node scripts/run-mocha.mjs supertest",
+    "test:artillery": "node scripts/run-artillery.mjs",
+    "test:all": "npm test && npm run test:mocha && npm run test:jasmine && npm run test:supertest && npm run test:artillery"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@types/node": "^22.10.0",
+    "artillery": "2.0.34",
+    "chai": "6.3.0",
+    "esbuild": "0.25.12",
+    "jasmine": "7.1.0",
+    "mocha": "12.0.3",
+    "supertest": "7.3.2",
     "typescript": "^5.7.2",
-    "vite": "^6.0.0",
-    "esbuild": "0.25.12"
+    "vite": "^6.0.0"
   }
 }

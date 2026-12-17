@@ -1,0 +1,13 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const suite=process.argv[2];
+if(!['mocha','supertest'].includes(suite))throw new Error('Suite inválida');
+mkdirSync('reports',{recursive:true});
+const result=spawnSync(process.execPath,['node_modules/mocha/bin/mocha.js','--reporter','json','--timeout','10000','tests/'+suite+'/*.spec.mjs'],{encoding:'utf8',maxBuffer:8*1024*1024});
+if(result.stderr)process.stderr.write(result.stderr);
+if(!result.stdout.trim())throw new Error('Mocha no produjo un reporte JSON');
+const report=JSON.parse(result.stdout);
+writeFileSync('reports/'+suite+'.json',JSON.stringify(report,null,2).replaceAll(process.cwd().replaceAll('\\','/')+'/','')+'\n');
+console.log(suite,report.stats);
+if(result.status!==0)console.error(JSON.stringify(report.failures,null,2));
+process.exitCode=result.status??1;

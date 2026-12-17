@@ -5,9 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 jobs:
   test-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,4 +19,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run test:mocha
+      - run: npm run test:jasmine
+      - run: npm run test:supertest
+      - run: npm run test:artillery
       - run: npm run build
+      - name: Publicar informes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-testing
+          path: reports/*.json
+          if-no-files-found: warn

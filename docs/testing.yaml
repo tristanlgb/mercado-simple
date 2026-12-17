@@ -62,5 +62,61 @@ manual:
 ci:
   path: .github/workflows/ci.yml
   triggers: [push, pull_request, workflow_dispatch]
-  steps: [npm ci, npm test, npm run build]
+  steps: [npm ci, npm test, npm run test:mocha, npm run test:jasmine, npm run test:supertest, npm run test:artillery, npm run build]
+  artifacts: reports/*.json
   requires_vercel_credentials: false
+additional_suites:
+  execution_date: '2026-12-17'
+  node: '24.24.0'
+  install:
+    command: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
+    note: Artillery usa HTTP; no se requiere instalar Chromium.
+  mocha_chai:
+    versions: {mocha: '12.0.3', chai: '6.3.0'}
+    command: npm run test:mocha
+    report: reports/mocha.json
+    scope: Validación de Store, slug, productos, imágenes, HMAC y archivos estáticos.
+    result: {passed: 15, failed: 0}
+  jasmine:
+    version: '7.1.0'
+    command: npm run test:jasmine
+    report: reports/jasmine.json
+    scope: Renderizado HTML, identidad, carrito, categorías, WhatsApp, escape y snapshot.
+    result: {passed: 9, failed: 0}
+  supertest:
+    version: '7.3.2'
+    command: npm run test:supertest
+    report: reports/supertest.json
+    scope: HTTP sobre el handler real con un adaptador Node y Vercel simulado.
+    result: {passed: 13, failed: 0}
+  artillery:
+    version: '2.0.34'
+    command: npm run test:artillery
+    scenario: tests/load/artillery.yaml
+    reports: [reports/artillery.json, reports/artillery-summary.json]
+    target: 'http://127.0.0.1:4175'
+    scope: GET health y POST publish con catálogo inválido; red externa bloqueada en el servidor local.
+    phases:
+      - {name: calentamiento, duration_seconds: 5, arrival_rate: 3}
+      - {name: carga sostenida, duration_seconds: 10, arrival_rate: 5}
+      - {name: pico moderado, duration_seconds: 5, arrival_rate: 10}
+    metrics:
+      virtual_users_created: 115
+      virtual_users_completed: 115
+      virtual_users_failed: 0
+      requests: 230
+      expected_http_200: 115
+      expected_http_400: 115
+      network_errors: 0
+      response_time_ms: {mean: 0.8, median: 1, p95: 1, p99: 7.9, max: 17}
+      reported_request_rate_per_second: 22
+    acceptance: {users: 115, requests: 230, failed_users: 0, max_p95_ms: 500}
+    result: passed
+    initial_attempt: 
+      report: reports/artillery-initial-attempt.json
+      result: failed
+      reason: 115 ECONNRESET; se volvió a ejecutar con el proxy HTTP excluido para tráfico loopback y se completó correctamente.
+    limitations:
+      - No mide latencia de Vercel, cold starts, tráfico de Internet ni publicación real.
+      - Las respuestas 400 son intencionales; no implican fallos de las verificaciones.
+      - Las fases son llegadas por segundo, no 115 conexiones simultáneas.

@@ -1,0 +1,288 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 15,
+    "passes": 15,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-12-17T20:14:03.457Z",
+    "end": "2026-12-17T20:14:03.469Z",
+    "duration": 12
+  },
+  "tests": [
+    {
+      "title": "normaliza tildes, espacios y signos en la URL",
+      "fullTitle": "Mocha + Chai | modelo y seguridad normaliza tildes, espacios y signos en la URL",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "limita el slug a 55 caracteres sin guión final",
+      "fullTitle": "Mocha + Chai | modelo y seguridad limita el slug a 55 caracteres sin guión final",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "acepta un catálogo completo",
+      "fullTitle": "Mocha + Chai | modelo y seguridad acepta un catálogo completo",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza un formulario vacío",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza un formulario vacío",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza slug inválido y moneda no admitida",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza slug inválido y moneda no admitida",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza WhatsApp y email incorrectos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza WhatsApp y email incorrectos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza cero productos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza cero productos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza más de 30 productos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza más de 30 productos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza IDs de productos duplicados",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza IDs de productos duplicados",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza precio negativo y stock fraccionario",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza precio negativo y stock fraccionario",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "acepta PNG válido y rechaza MIME falsificado",
+      "fullTitle": "Mocha + Chai | modelo y seguridad acepta PNG válido y rechaza MIME falsificado",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza SVG y un archivo por encima del tamaño permitido",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza SVG y un archivo por encima del tamaño permitido",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "crea archivos independientes y conserva los datos de origen",
+      "fullTitle": "Mocha + Chai | modelo y seguridad crea archivos independientes y conserva los datos de origen",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "firma y recupera un recibo sin cambios",
+      "fullTitle": "Mocha + Chai | modelo y seguridad firma y recupera un recibo sin cambios",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza un recibo alterado o firmado con una clave diferente",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza un recibo alterado o firmado con una clave diferente",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ],
+  "pending": [],
+  "failures": [],
+  "passes": [
+    {
+      "title": "normaliza tildes, espacios y signos en la URL",
+      "fullTitle": "Mocha + Chai | modelo y seguridad normaliza tildes, espacios y signos en la URL",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "limita el slug a 55 caracteres sin guión final",
+      "fullTitle": "Mocha + Chai | modelo y seguridad limita el slug a 55 caracteres sin guión final",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "acepta un catálogo completo",
+      "fullTitle": "Mocha + Chai | modelo y seguridad acepta un catálogo completo",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza un formulario vacío",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza un formulario vacío",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza slug inválido y moneda no admitida",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza slug inválido y moneda no admitida",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza WhatsApp y email incorrectos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza WhatsApp y email incorrectos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza cero productos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza cero productos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza más de 30 productos",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza más de 30 productos",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza IDs de productos duplicados",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza IDs de productos duplicados",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza precio negativo y stock fraccionario",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza precio negativo y stock fraccionario",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "acepta PNG válido y rechaza MIME falsificado",
+      "fullTitle": "Mocha + Chai | modelo y seguridad acepta PNG válido y rechaza MIME falsificado",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza SVG y un archivo por encima del tamaño permitido",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza SVG y un archivo por encima del tamaño permitido",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "crea archivos independientes y conserva los datos de origen",
+      "fullTitle": "Mocha + Chai | modelo y seguridad crea archivos independientes y conserva los datos de origen",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "firma y recupera un recibo sin cambios",
+      "fullTitle": "Mocha + Chai | modelo y seguridad firma y recupera un recibo sin cambios",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza un recibo alterado o firmado con una clave diferente",
+      "fullTitle": "Mocha + Chai | modelo y seguridad rechaza un recibo alterado o firmado con una clave diferente",
+      "file": "tests/mocha/store.spec.mjs",
+      "duration": 0,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ]
+}

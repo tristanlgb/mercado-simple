@@ -1,0 +1,252 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 13,
+    "passes": 13,
+    "pending": 0,
+    "failures": 0,
+    "start": "2026-12-17T20:14:04.328Z",
+    "end": "2026-12-17T20:14:04.389Z",
+    "duration": 61
+  },
+  "tests": [
+    {
+      "title": "GET devuelve configuración false sin credenciales y no-store",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage GET devuelve configuración false sin credenciales y no-store",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 16,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "GET devuelve configuración true con variables de test",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage GET devuelve configuración true con variables de test",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST sin configuración devuelve 503",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST sin configuración devuelve 503",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 3,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "PUT devuelve 405",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage PUT devuelve 405",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST con tienda inválida devuelve 400 sin llamadas externas",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST con tienda inválida devuelve 400 sin llamadas externas",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST update no existe y devuelve 400",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST update no existe y devuelve 400",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza status y delete con token inválido (403)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage rechaza status y delete con token inválido (403)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 3,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "publica un proyecto nuevo con imagen y devuelve recibo firmado (201)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage publica un proyecto nuevo con imagen y devuelve recibo firmado (201)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 19,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "no sobrescribe un nombre ocupado (409)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage no sobrescribe un nombre ocupado (409)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "verifica alias antes de devolver READY",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage verifica alias antes de devolver READY",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "bloquea una publicación que excede la cuota diaria (429)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage bloquea una publicación que excede la cuota diaria (429)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "delete elimina únicamente el proyecto autorizado",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage delete elimina únicamente el proyecto autorizado",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "intenta limpiar el proyecto nuevo si falla el deployment",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage intenta limpiar el proyecto nuevo si falla el deployment",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ],
+  "pending": [],
+  "failures": [],
+  "passes": [
+    {
+      "title": "GET devuelve configuración false sin credenciales y no-store",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage GET devuelve configuración false sin credenciales y no-store",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 16,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "GET devuelve configuración true con variables de test",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage GET devuelve configuración true con variables de test",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST sin configuración devuelve 503",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST sin configuración devuelve 503",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 3,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "PUT devuelve 405",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage PUT devuelve 405",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST con tienda inválida devuelve 400 sin llamadas externas",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST con tienda inválida devuelve 400 sin llamadas externas",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "POST update no existe y devuelve 400",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage POST update no existe y devuelve 400",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 1,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "rechaza status y delete con token inválido (403)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage rechaza status y delete con token inválido (403)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 3,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "publica un proyecto nuevo con imagen y devuelve recibo firmado (201)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage publica un proyecto nuevo con imagen y devuelve recibo firmado (201)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 19,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "no sobrescribe un nombre ocupado (409)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage no sobrescribe un nombre ocupado (409)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "verifica alias antes de devolver READY",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage verifica alias antes de devolver READY",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "bloquea una publicación que excede la cuota diaria (429)",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage bloquea una publicación que excede la cuota diaria (429)",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "delete elimina únicamente el proyecto autorizado",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage delete elimina únicamente el proyecto autorizado",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    },
+    {
+      "title": "intenta limpiar el proyecto nuevo si falla el deployment",
+      "fullTitle": "Supertest | contrato HTTP de /api/manage intenta limpiar el proyecto nuevo si falla el deployment",
+      "file": "tests/supertest/api.spec.mjs",
+      "duration": 2,
+      "currentRetry": 0,
+      "speed": "fast",
+      "err": {}
+    }
+  ]
+}
