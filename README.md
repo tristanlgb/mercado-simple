@@ -2,10 +2,10 @@
 
 **Generador de catálogos de ecommerce independientes, con publicación automática en Vercel.**
 
-Proyecto de Tristan Lenzberg. Adaptado del trabajo final de React Lenzberg: generaliza el catálogo, las categorías, el carrito y la consulta de compra para distintos rubros comerciales. Utiliza React, TypeScript, Vite y funciones serverless de Node.js. No exige que cada comerciante cree una cuenta de Vercel ni sepa programar.
+Proyecto de Tristan. Adaptado de un trabajo final de React: generaliza el catálogo, las categorías, el carrito y la consulta de compra para distintos rubros comerciales. Utiliza React, TypeScript, Vite y funciones serverless de Node.js. No exige que cada comerciante cree una cuenta de Vercel ni sepa programar.
 
-- [Aplicación online](https://mercado-simple-lenzberg.vercel.app/)
-- [Abrir el creador](https://mercado-simple-lenzberg.vercel.app/?crear)
+- [Aplicación online](https://mercado-simple-web.vercel.app/)
+- [Abrir el creador](https://mercado-simple-web.vercel.app/?crear)
 - [Contrato de la API — OpenAPI YAML](docs/openapi.yaml)
 - [Arquitectura y flujo YAML](docs/architecture.yaml)
 - [Plan y resultados de pruebas YAML](docs/testing.yaml)
@@ -145,7 +145,7 @@ Para publicar se envía el objeto `Store` completo en JSON. La respuesta 201 sig
 Ejemplo seguro de health check:
 
 ```bash
-curl https://mercado-simple-lenzberg.vercel.app/api/manage
+curl https://mercado-simple-web.vercel.app/api/manage
 ```
 
 El contrato completo con esquemas de tienda, productos, recibos, solicitud, errores y ejemplos está en [docs/openapi.yaml](docs/openapi.yaml). Se puede importar en Swagger Editor para visualizarlo. La aplicación no sirve Swagger UI automáticamente.
@@ -236,4 +236,4 @@ GitHub Actions instala dependencias, ejecuta las cinco suites, compila el proyec
 
 ## Autor
 
-**Tristan Lenzberg** — [GitHub](https://github.com/tristanlgb).
+**Tristan** — [GitHub](https://github.com/tristanlgb).

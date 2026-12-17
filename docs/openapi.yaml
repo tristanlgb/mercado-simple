@@ -8,7 +8,7 @@ info:
     se mantienen en el servidor. El recibo privado autoriza consulta y eliminación.
     No existe una operación de edición.
 servers:
-  - url: https://mercado-simple-lenzberg.vercel.app
+  - url: https://mercado-simple-web.vercel.app
     description: Producción
   - url: http://localhost:3000
     description: Desarrollo con vercel dev (puerto por defecto)
